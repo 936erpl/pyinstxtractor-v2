@@ -1,25 +1,3 @@
-"""
-PyInstaller Extractor v2.0 - Dynamic Magic Detection Fork
-
-Based on the original by Extreme Coders (https://github.com/extremecoders-re/pyinstxtractor)
-with dynamic magic cookie detection - works with ANY custom PyInstaller magic bytes.
-
-Key difference: Instead of hardcoding a specific magic signature (like b'MEI...' or b'CYB...'),
-this version validates the cookie STRUCTURE by reading the last 88 bytes of the file and
-checking that the offset/size/version fields form a valid PyInstaller cookie.
-
-This means it works even if someone modifies the magic bytes in their PyInstaller build.
-
-For best results, it is recommended to run this script in the
-same version of python as was used to create the executable.
-This is just to prevent unmarshalling errors(if any) while
-extracting the PYZ archive.
-
-Usage : python pyinstxtractor.py <filename>
-
-Licensed under GNU General Public License (GPL) v3.
-"""
-
 from __future__ import print_function
 import os
 import struct
@@ -40,9 +18,8 @@ class CTOCEntry:
 
 
 class PyInstArchive:
-    PYINST20_COOKIE_SIZE = 24           # For pyinstaller 2.0
-    PYINST21_COOKIE_SIZE = 24 + 64      # For pyinstaller 2.1+
-    # MAGIC removed - now detected dynamically by validating structure
+    PYINST20_COOKIE_SIZE = 24
+    PYINST21_COOKIE_SIZE = 24 + 64
 
     PYC_MAGIC_MAP = {
         (2, 7):   b'\x03\xf3\x0d\x0a',
@@ -84,7 +61,6 @@ class PyInstArchive:
             pass
 
     def _detectPycMagic(self):
-        """Detect the pyc magic by searching for a Python DLL name in the binary."""
         import re
 
         print('[+] Scanning binary for Python version references...')
@@ -195,7 +171,6 @@ class PyInstArchive:
         return False
 
     def _validate_cookie(self, data, pos, cookie_size):
-        """Validate a candidate cookie by structure, not magic value."""
         if len(data) < cookie_size:
             return False
         try:
